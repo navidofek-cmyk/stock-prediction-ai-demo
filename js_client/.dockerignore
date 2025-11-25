@@ -1,0 +1,8 @@
+node_modules/
+npm-debug.log
+coverage/
+tests/
+README.md
+.git
+.gitignore
+package-lock.json

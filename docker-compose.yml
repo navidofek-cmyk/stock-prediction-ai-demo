@@ -1,0 +1,72 @@
+services:
+  python-agent:
+    build:
+      context: ./python_agent
+      dockerfile: Dockerfile
+    container_name: stock-prediction-python
+    ports:
+      - "8000:8000"
+    environment:
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./python_agent/models:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - stock-network
+
+  js-client:
+    build:
+      context: ./js_client
+      dockerfile: Dockerfile
+    container_name: stock-prediction-js
+    ports:
+      - "3000:3000"
+    environment:
+      - PYTHON_AGENT_URL=http://python-agent:8000
+      - LOG_LEVEL=INFO
+      - PORT=3000
+    depends_on:
+      python-agent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - stock-network
+
+  cpp-client:
+    build:
+      context: ./cpp_client
+      dockerfile: Dockerfile
+    container_name: stock-prediction-cpp
+    ports:
+      - "8080:8080"
+    environment:
+      - LOG_LEVEL=INFO
+      - PYTHON_AGENT_URL=http://python-agent:8000
+    depends_on:
+      python-agent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - stock-network
+
+networks:
+  stock-network:
+    driver: bridge
+
+volumes:
+  models:

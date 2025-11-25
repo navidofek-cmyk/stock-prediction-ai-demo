@@ -1,0 +1,9 @@
+build/
+cmake-build-*/
+*.o
+*.obj
+*.exe
+tests.cpp
+README.md
+.git
+.gitignore
